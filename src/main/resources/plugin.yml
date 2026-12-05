@@ -1,5 +1,5 @@
 name: plugins
-version: '2.0-SNAPSHOT'
+version: '2.0.0'
 main: com.plugins.test.Plugins
 api-version: '1.21'
 authors: [ yuxiluer ]
@@ -9,3 +9,17 @@ commands:
     description: 控制插件功能开关
     usage: /fun [功能] [on/off]
     permission-message: "§c任何人都可以使用此命令！"
+
+  login:
+    description: 登录账户
+    usage: /login <密码>
+    aliases: [l]
+
+  register:
+    description: 注册账户
+    usage: /register <密码> <确认密码>
+    aliases: [reg]
+
+  resetpwd:
+    description: 重置自己的密码
+    usage: /resetpwd <玩家ID> <原密码> <新密码>

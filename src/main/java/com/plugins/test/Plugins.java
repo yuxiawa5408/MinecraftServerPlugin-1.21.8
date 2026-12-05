@@ -1,5 +1,10 @@
 package com.plugins.test;
 
+import com.plugins.auth.AuthCommand;
+import com.plugins.auth.AuthConfig;
+import com.plugins.auth.AuthListener;
+import com.plugins.auth.AuthManager;
+import com.plugins.auth.DatabaseManager;
 import com.plugins.listener.MyListener;
 import com.plugins.listener.Speed;
 import com.plugins.listener.item;
@@ -22,6 +27,9 @@ public final class Plugins extends JavaPlugin {
 
     private HashMap<UUID, PlayerSettings> playerSettings = new HashMap<>();
 
+    private AuthManager authManager;
+    private DatabaseManager databaseManager;
+
     private class PlayerSettings {
         boolean memoryEnabled = true;
         boolean soundEnabled = true;
@@ -39,6 +47,8 @@ public final class Plugins extends JavaPlugin {
 
         getCommand("fun").setExecutor(new FunCommand(this));
 
+        initAuth();
+
         new BukkitRunnable() {
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
@@ -50,6 +60,35 @@ public final class Plugins extends JavaPlugin {
                 }
             }
         }.runTaskTimer(this, 0, 1);
+    }
+
+    private void initAuth() {
+        AuthConfig authConfig = AuthConfig.load(this);
+        databaseManager = new DatabaseManager(authConfig);
+
+        try {
+            databaseManager.connect();
+        } catch (Exception e) {
+            getLogger().severe("MySQL 连接失败，登录系统无法启动！");
+            e.printStackTrace();
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        authManager = new AuthManager(this, authConfig, databaseManager);
+        getServer().getPluginManager().registerEvents(new AuthListener(this, authManager), this);
+
+        AuthCommand authCommand = new AuthCommand(authManager);
+
+        for (String commandName : new String[]{"login", "register", "resetpwd"}) {
+            var command = getCommand(commandName);
+            if (command != null) {
+                command.setExecutor(authCommand);
+                command.setTabCompleter(authCommand);
+            }
+        }
+
+        getLogger().info("登录账户系统已启动。");
     }
 
     private void updateScoreboard(Player player) {
@@ -87,6 +126,9 @@ public final class Plugins extends JavaPlugin {
     @Override
     public void onDisable() {
         // Plugin shutdown logic
+        if (authManager != null) {
+            authManager.shutdown();
+        }
         System.out.println("插件已被卸载！");
     }
 

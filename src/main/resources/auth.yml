@@ -1,0 +1,12 @@
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  database: minecraft
+  username: root
+  password: "change_me"
+  useSSL: false
+  allowPublicKeyRetrieval: true
+
+auth:
+  timeout-seconds: 60
+  prompt-interval-seconds: 5
